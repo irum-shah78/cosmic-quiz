@@ -1,3 +1,117 @@
+# Cosmic Quiz App (Next.js + Payload + Postgres)
+
+This project implements the madeofzero full-stack quiz assignment using:
+
+- Next.js 15 App Router + TypeScript
+- Payload CMS 3.x
+- PostgreSQL
+- Tailwind CSS
+
+## Features Implemented
+
+- 10-question quiz using the exact assignment data
+- Options shuffled randomly on each page load
+- Score page with:
+  - total score
+  - result label by score range
+  - detailed per-question breakdown
+  - easter egg for score `13`: `You lucky fucker! You scored 13 exactly.`
+- Optional notes and optional email fields
+- Save result when email is provided
+- Retrieve latest previous result by email
+- Notes encryption/decryption using Payload hooks and Caesar-shift helpers
+- Quiz questions and result bands editable in Payload admin (`quizzes` collection)
+- Mobile-responsive UI
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 20+
+- Local PostgreSQL instance running
+
+### 1) Clone and install
+
+```bash
+git clone <your-repo-url>
+cd test-fullstack-web-cms-next
+npm install
+```
+
+### 2) Configure environment
+
+Create `.env` from `.env.example` and set:
+
+```env
+DATABASE_URI=postgres://<user>:<password>@localhost:5432/<database>
+PAYLOAD_SECRET=<long-random-secret>
+```
+
+### 3) Run the app
+
+```bash
+npm run dev
+```
+
+Open:
+
+- Frontend: `http://localhost:3000`
+- Payload Admin: `http://localhost:3000/admin`
+
+## Payload Collections
+
+### `quizzes`
+
+Editable quiz definition:
+
+- `title`
+- `questions` (10 rows; each question has 4 options with score 0-3)
+- `resultBands` (score ranges + labels)
+
+The app auto-seeds a default quiz from assignment data if no quiz exists yet.
+
+### `quiz-results`
+
+Saved submissions:
+
+- `email` (optional in UI; required by save endpoint)
+- `totalScore`
+- `resultLabel`
+- `notes` (encrypted in DB)
+- `breakdown` (per-question selected label + score)
+
+## Encryption Notes Field
+
+Notes are encrypted/decrypted in Payload collection hooks using the required Caesar-shift functions:
+
+- `beforeChange`: encrypt notes before storing
+- `afterRead`: decrypt notes for admin/API responses
+
+Implementation lives in:
+
+- `src/lib/encryption.ts`
+- `src/collections/QuizResults.ts`
+
+## API Endpoints
+
+- `GET /api/quiz`
+  - returns quiz definition from Payload
+- `POST /api/quiz-results`
+  - saves a quiz result (requires email in request)
+- `GET /api/quiz-results?email=...`
+  - returns latest saved result by email
+
+## Assumptions / Decisions
+
+- Retrieval returns the latest result for the provided email.
+- Save operation requires email (as per assignment requirement: save if email is provided).
+- Client-side JavaScript is kept minimal to quiz interactions and form submissions.
+
+## If More Time
+
+- Add stronger validation and richer error states for API routes.
+- Add dedicated integration tests for quiz save/retrieve and hooks behavior.
+- Add pagination/history view for multiple past results per email.
 > NOTE: Please make sure to CLONE(NOT FORK) this repo and create a new repo in your Github. DO NOT submit a PR in this repo.
 
 

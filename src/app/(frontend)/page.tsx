@@ -1,7 +1,10 @@
 import React from 'react'
-import FakeTest from '@/app/(frontend)/components/quiz-component'
+import QuizComponent from '@/app/(frontend)/components/quiz-component'
 import './styles.css'
+import { getOrCreateQuizDefinition } from '@/lib/payload-quiz-service'
 
 export default async function HomePage() {
-  return <FakeTest />
+  const quiz = await getOrCreateQuizDefinition()
+
+  return <QuizComponent quiz={quiz} />
 }
